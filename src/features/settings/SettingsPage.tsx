@@ -1,10 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { ThemePreference } from '../../domain/theme';
+import { ErrorState } from '../../components/ui/ErrorState';
 import { GroupedCard, GroupedRow } from '../../components/ui/GroupedCard';
 import { IconCheck } from '../../components/ui/Icons';
+import { LoadingState } from '../../components/ui/LoadingState';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { TextButton } from '../../components/ui/TextButton';
 import { useAuth } from '../auth/AuthProvider';
+import {
+  ExamBasicFields,
+  ExamOptionalFields,
+  createInitialExamFormState,
+  validateExamForm,
+  type ExamFormState,
+} from '../exam/ExamFormFields';
+import { useMyExam, useSaveExam } from '../exam/useExam';
 import { useTheme } from '../theme/ThemeProvider';
 
 interface ThemeOption {
@@ -22,8 +32,49 @@ const THEME_OPTIONS: ThemeOption[] = [
 export function SettingsPage() {
   const { preference, setPreference } = useTheme();
   const { user, signOut } = useAuth();
+  const examQuery = useMyExam();
+  const saveExamMutation = useSaveExam();
+
+  const [examForm, setExamForm] = useState<ExamFormState>(() =>
+    createInitialExamFormState(examQuery.data),
+  );
+  const [examError, setExamError] = useState<string | null>(null);
+  const [examSaved, setExamSaved] = useState(false);
+
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (examQuery.data) {
+      setExamForm(createInitialExamFormState(examQuery.data));
+    }
+  }, [examQuery.data]);
+
+  async function handleSaveExam(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setExamError(null);
+    setExamSaved(false);
+
+    const check = validateExamForm(examForm);
+    if (!check.data) {
+      setExamError(check.error);
+      return;
+    }
+
+    try {
+      await saveExamMutation.mutateAsync({
+        input: check.data,
+        existingExamId: examQuery.data?.id,
+      });
+      setExamSaved(true);
+    } catch (error) {
+      setExamError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível salvar as alterações da prova.',
+      );
+    }
+  }
 
   async function handleSignOut() {
     setSignOutError(null);
@@ -38,6 +89,74 @@ export function SettingsPage() {
   return (
     <div>
       <PageHeader title="Ajustes" />
+
+      <section aria-labelledby="settings-exam-heading" className="mb-8">
+        <h2
+          id="settings-exam-heading"
+          className="mb-3 px-1 text-[22px] font-light tracking-tight text-ink"
+        >
+          Minha prova
+        </h2>
+
+        {examQuery.isLoading ? (
+          <LoadingState message="Carregando dados da prova..." />
+        ) : examQuery.isError ? (
+          <ErrorState
+            message={examQuery.error.message}
+            onRetry={() => void examQuery.refetch()}
+          />
+        ) : (
+          <form onSubmit={handleSaveExam} noValidate>
+            <ExamBasicFields
+              state={examForm}
+              onChange={(next) => {
+                setExamSaved(false);
+                setExamForm(next);
+              }}
+              disabled={saveExamMutation.isPending}
+            />
+
+            <ExamOptionalFields
+              state={examForm}
+              onChange={(next) => {
+                setExamSaved(false);
+                setExamForm(next);
+              }}
+              disabled={saveExamMutation.isPending}
+            />
+
+            {examError ? (
+              <p
+                role="alert"
+                className="mb-4 px-1 text-[14px] font-normal text-signal-red"
+              >
+                {examError}
+              </p>
+            ) : null}
+
+            {examSaved ? (
+              <p
+                role="status"
+                className="mb-4 px-1 text-[14px] font-normal text-signal-green"
+              >
+                Alterações salvas.
+              </p>
+            ) : null}
+
+            <div className="overflow-hidden rounded-group bg-surface">
+              <TextButton
+                type="submit"
+                disabled={saveExamMutation.isPending}
+                className="min-h-[48px] w-full font-medium"
+              >
+                {saveExamMutation.isPending
+                  ? 'Salvando...'
+                  : 'Salvar alterações'}
+              </TextButton>
+            </div>
+          </form>
+        )}
+      </section>
 
       <GroupedCard
         title="Aparência"
