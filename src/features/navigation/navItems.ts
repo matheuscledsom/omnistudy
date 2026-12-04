@@ -2,6 +2,7 @@ import type { ComponentType, SVGProps } from 'react';
 import {
   IconBook,
   IconCalendar,
+  IconContent,
   IconErrorNotebook,
   IconHome,
   IconQuestions,
@@ -18,6 +19,7 @@ export interface NavItem {
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { path: '/', label: 'Início', icon: IconHome },
+  { path: '/conteudo', label: 'Conteúdo', icon: IconContent },
   {
     path: '/planejamento',
     label: 'Planejamento',
@@ -42,7 +44,7 @@ export const SETTINGS_NAV_ITEM: NavItem = {
 };
 
 export const STUDY_SHEET_ITEMS: NavItem[] = [
-  { path: '/biblioteca', label: 'Biblioteca', icon: IconBook },
+  { path: '/conteudo', label: 'Conteúdo', icon: IconContent },
   { path: '/questoes', label: 'Questões', icon: IconQuestions },
   { path: '/revisoes', label: 'Revisões', icon: IconReviews },
   {
@@ -50,4 +52,16 @@ export const STUDY_SHEET_ITEMS: NavItem[] = [
     label: 'Caderno de erros',
     icon: IconErrorNotebook,
   },
+];
+
+export const MORE_SHEET_ITEMS: NavItem[] = [
+  { path: '/planejamento', label: 'Planejamento', icon: IconCalendar },
+  { path: '/biblioteca', label: 'Biblioteca', icon: IconBook },
+  { path: '/questoes', label: 'Questões', icon: IconQuestions },
+  {
+    path: '/caderno-de-erros',
+    label: 'Caderno de erros',
+    icon: IconErrorNotebook,
+  },
+  SETTINGS_NAV_ITEM,
 ];

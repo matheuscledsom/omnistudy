@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  IconCalendar,
   IconChevronRight,
   IconClose,
+  IconContent,
   IconHome,
+  IconMore,
   IconReviews,
   IconSettings,
   IconStudy,
@@ -12,44 +13,58 @@ import {
 import { TextButton } from '../../components/ui/TextButton';
 import { useAuth } from '../auth/AuthProvider';
 import {
+  MORE_SHEET_ITEMS,
   PRIMARY_NAV_ITEMS,
   SETTINGS_NAV_ITEM,
   STUDY_SHEET_ITEMS,
+  type NavItem,
 } from './navItems';
+
+type MobileSheet = 'none' | 'study' | 'more';
 
 export function AppShell() {
   const { signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [studySheetOpen, setStudySheetOpen] = useState(false);
+  const [activeSheet, setActiveSheet] = useState<MobileSheet>('none');
   const [signingOut, setSigningOut] = useState(false);
 
-  // Fecha o menu "Estudar" sempre que mudar de tela
+  // Fecha qualquer folha inferior sempre que mudar de tela
   useEffect(() => {
-    setStudySheetOpen(false);
+    setActiveSheet('none');
   }, [location.pathname]);
 
-  // Fecha o menu "Estudar" ao apertar Escape
+  // Fecha folha inferior ao apertar Escape
   useEffect(() => {
-    if (!studySheetOpen) {
+    if (activeSheet === 'none') {
       return;
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setStudySheetOpen(false);
+        setActiveSheet('none');
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [studySheetOpen]);
+  }, [activeSheet]);
 
   async function handleSignOut() {
     setSigningOut(true);
     await signOut();
     setSigningOut(false);
   }
+
+  const isMoreRouteActive = MORE_SHEET_ITEMS.some(
+    (item) =>
+      location.pathname === item.path ||
+      location.pathname.startsWith(`${item.path}/`),
+  );
+
+  const sheetTitle = activeSheet === 'study' ? 'Estudar' : 'Mais';
+  const sheetItems: NavItem[] =
+    activeSheet === 'study' ? STUDY_SHEET_ITEMS : MORE_SHEET_ITEMS;
 
   return (
     <div className="min-h-dvh bg-canvas text-ink md:flex">
@@ -81,7 +96,7 @@ export function AppShell() {
                     className={({ isActive }) =>
                       `flex min-h-[44px] items-center gap-3 rounded-group px-3 text-[15px] font-normal transition-colors ${
                         isActive
-                          ? 'bg-canvas text-accent font-medium'
+                          ? 'bg-canvas font-medium text-accent'
                           : 'text-ink hover:bg-pressed'
                       }`
                     }
@@ -103,7 +118,7 @@ export function AppShell() {
             className={({ isActive }) =>
               `flex min-h-[44px] items-center gap-3 rounded-group px-3 text-[15px] font-normal transition-colors ${
                 isActive
-                  ? 'bg-canvas text-accent font-medium'
+                  ? 'bg-canvas font-medium text-accent'
                   : 'text-ink hover:bg-pressed'
               }`
             }
@@ -140,30 +155,30 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Painel rápido do botão central "Estudar" (celular) */}
-      {studySheetOpen ? (
+      {/* Folha inferior (Estudar ou Mais) no celular */}
+      {activeSheet !== 'none' ? (
         <div
           className="fixed inset-0 z-40 flex flex-col justify-end md:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="Áreas de estudo"
+          aria-label={sheetTitle}
         >
           <button
             type="button"
-            aria-label="Fechar menu Estudar"
-            onClick={() => setStudySheetOpen(false)}
+            aria-label={`Fechar menu ${sheetTitle}`}
+            onClick={() => setActiveSheet('none')}
             className="absolute inset-0 bg-black/40"
           />
 
           <div className="pb-safe relative z-10 rounded-t-[14px] border-t-[0.5px] border-hairline bg-canvas px-4 pt-4 pb-6">
             <div className="mb-3 flex items-center justify-between px-1">
               <h2 className="text-[20px] font-light tracking-tight text-ink">
-                Estudar
+                {sheetTitle}
               </h2>
               <button
                 type="button"
                 aria-label="Fechar"
-                onClick={() => setStudySheetOpen(false)}
+                onClick={() => setActiveSheet('none')}
                 className="flex h-8 w-8 items-center justify-center text-secondary hover:text-ink"
               >
                 <IconClose className="h-5 w-5" />
@@ -171,17 +186,19 @@ export function AppShell() {
             </div>
 
             <div className="overflow-hidden rounded-group bg-surface">
-              {STUDY_SHEET_ITEMS.map((item, index) => {
+              {sheetItems.map((item, index) => {
                 const Icon = item.icon;
-                const isLast = index === STUDY_SHEET_ITEMS.length - 1;
-                const isActive = location.pathname === item.path;
+                const isLast = index === sheetItems.length - 1;
+                const isActive =
+                  location.pathname === item.path ||
+                  location.pathname.startsWith(`${item.path}/`);
 
                 return (
                   <div key={item.path}>
                     <button
                       type="button"
                       onClick={() => {
-                        setStudySheetOpen(false);
+                        setActiveSheet('none');
                         navigate(item.path);
                       }}
                       className={`flex min-h-[48px] w-full items-center justify-between px-4 text-left text-[16px] font-normal transition-colors active:bg-pressed ${
@@ -205,10 +222,12 @@ export function AppShell() {
               })}
             </div>
 
-            <p className="mt-3 px-1 text-[13px] font-normal text-secondary">
-              Escolha uma área acima para abrir. O registro rápido de sessão
-              entra nos próximos passos.
-            </p>
+            {activeSheet === 'study' ? (
+              <p className="mt-3 px-1 text-[13px] font-normal text-secondary">
+                Escolha uma área acima para abrir. O registro rápido de sessão
+                entra nos próximos passos.
+              </p>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -233,22 +252,25 @@ export function AppShell() {
           </NavLink>
 
           <NavLink
-            to="/planejamento"
-            aria-label="Planejamento"
+            to="/conteudo"
             className={({ isActive }) =>
               `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-normal ${
                 isActive ? 'text-accent' : 'text-secondary'
               }`
             }
           >
-            <IconCalendar className="h-5 w-5" />
-            <span>Plano</span>
+            <IconContent className="h-5 w-5" />
+            <span>Conteúdo</span>
           </NavLink>
 
           <button
             type="button"
-            onClick={() => setStudySheetOpen((open) => !open)}
-            aria-expanded={studySheetOpen}
+            onClick={() =>
+              setActiveSheet((current) =>
+                current === 'study' ? 'none' : 'study',
+              )
+            }
+            aria-expanded={activeSheet === 'study'}
             aria-label="Estudar"
             className="flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium text-accent"
           >
@@ -270,17 +292,24 @@ export function AppShell() {
             <span>Revisões</span>
           </NavLink>
 
-          <NavLink
-            to="/ajustes"
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-normal ${
-                isActive ? 'text-accent' : 'text-secondary'
-              }`
+          <button
+            type="button"
+            onClick={() =>
+              setActiveSheet((current) =>
+                current === 'more' ? 'none' : 'more',
+              )
             }
+            aria-expanded={activeSheet === 'more'}
+            aria-label="Mais"
+            className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-normal ${
+              activeSheet === 'more' || isMoreRouteActive
+                ? 'text-accent'
+                : 'text-secondary'
+            }`}
           >
-            <IconSettings className="h-5 w-5" />
-            <span>Ajustes</span>
-          </NavLink>
+            <IconMore className="h-5 w-5" />
+            <span>Mais</span>
+          </button>
         </div>
       </nav>
     </div>
