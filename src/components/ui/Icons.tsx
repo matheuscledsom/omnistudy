@@ -121,3 +121,44 @@ export function IconClose(props: IconProps) {
     </BaseIcon>
   );
 }
+
+export function IconContent(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M8.5 6.5h11" />
+      <path d="M8.5 12h11" />
+      <path d="M8.5 17.5h11" />
+      <circle cx="5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+      <circle cx="5" cy="12" r="0.8" fill="currentColor" stroke="none" />
+      <circle cx="5" cy="17.5" r="0.8" fill="currentColor" stroke="none" />
+    </BaseIcon>
+  );
+}
+
+export function IconMore(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <circle cx="5.5" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="18.5" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    </BaseIcon>
+  );
+}
+
+export function IconChevronLeft(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="m14.5 6-6 6 6 6" />
+    </BaseIcon>
+  );
+}
+
+export function IconPlus(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </BaseIcon>
+  );
+}
+
