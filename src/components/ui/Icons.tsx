@@ -162,3 +162,13 @@ export function IconPlus(props: IconProps) {
   );
 }
 
+export function IconGrip(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M5 9h14" />
+      <path d="M5 15h14" />
+    </BaseIcon>
+  );
+}
+
+
