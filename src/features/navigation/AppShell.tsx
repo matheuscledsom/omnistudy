@@ -150,7 +150,11 @@ export function AppShell() {
         </header>
 
         {/* Conteúdo da rota ativa */}
-        <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-28 md:px-10 md:py-10">
+        <main
+          className={`mx-auto w-full flex-1 px-4 pt-6 pb-28 md:px-10 md:py-10 ${
+            location.pathname === '/planejamento' ? 'max-w-5xl' : 'max-w-2xl'
+          }`}
+        >
           <Outlet />
         </main>
       </div>
