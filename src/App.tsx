@@ -16,6 +16,8 @@ import { PlanningPage } from './features/planning/PlanningPage';
 import { QuestionsPage } from './features/questions/QuestionsPage';
 import { ReviewsPage } from './features/reviews/ReviewsPage';
 import { SettingsPage } from './features/settings/SettingsPage';
+import { StudyPage } from './features/study/StudyPage';
+import { TimePage } from './features/study/TimePage';
 import { ThemeProvider } from './features/theme/ThemeProvider';
 import { queryClient } from './lib/queryClient';
 
@@ -54,6 +56,8 @@ export function App() {
                 }
               >
                 <Route index element={<HomePage />} />
+                <Route path="estudar" element={<StudyPage />} />
+                <Route path="tempo" element={<TimePage />} />
                 <Route path="conteudo" element={<ContentPage />} />
                 <Route path="conteudo/importar" element={<ImportTopicsPage />} />
                 <Route
