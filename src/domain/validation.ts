@@ -236,6 +236,57 @@ export const planItemDetailsUpdateSchema = z
 
 export type PlanItemDetailsUpdate = z.output<typeof planItemDetailsUpdateSchema>;
 
+export const studyLogInputSchema = z
+  .object({
+    studied_date: z
+      .string()
+      .trim()
+      .refine(isValidIsoCalendarDate, 'Escolha uma data válida para a sessão.'),
+    subject_id: z.string().uuid('Escolha uma disciplina para registrar o estudo.'),
+    topic_id: z
+      .string()
+      .uuid('Tópico inválido.')
+      .nullable()
+      .optional()
+      .transform((value) => value ?? null),
+    plan_item_id: z
+      .string()
+      .uuid('Bloco do planejamento inválido.')
+      .nullable()
+      .optional()
+      .transform((value) => value ?? null),
+    duration_minutes: z
+      .number({ error: 'Informe a duração em minutos.' })
+      .int('A duração precisa ser um número inteiro de minutos.')
+      .min(1, 'A duração mínima é de 1 minuto.')
+      .max(960, 'A duração máxima por sessão é de 960 minutos (16 horas).'),
+    questions_total: z
+      .number({ error: 'Informe um número válido de questões.' })
+      .int('Use apenas números inteiros em questões.')
+      .min(0, 'O total de questões não pode ser negativo.')
+      .optional()
+      .default(0),
+    questions_correct: z
+      .number({ error: 'Informe um número válido de acertos.' })
+      .int('Use apenas números inteiros em acertos.')
+      .min(0, 'Os acertos não podem ser negativos.')
+      .optional()
+      .default(0),
+    notes: z
+      .string()
+      .trim()
+      .max(500, 'A observação pode ter no máximo 500 caracteres.')
+      .nullable()
+      .optional()
+      .transform((value) => (value && value.length > 0 ? value : null)),
+  })
+  .refine((data) => data.questions_correct <= data.questions_total, {
+    message: 'Os acertos não podem ser maiores que o total de questões.',
+    path: ['questions_correct'],
+  });
+
+export type StudyLogInput = z.output<typeof studyLogInputSchema>;
+
 /**
  * Converte texto digitado em português ("2,5" ou "2.5") para número.
  * Retorna null quando o campo está vazio e NaN quando o texto é inválido.

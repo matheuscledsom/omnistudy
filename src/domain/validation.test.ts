@@ -4,6 +4,7 @@ import {
   firstZodError,
   parsePtBrNumber,
   planItemInputSchema,
+  studyLogInputSchema,
   subjectInputSchema,
   topicTitleSchema,
 } from './validation';
@@ -161,5 +162,37 @@ describe('validation', () => {
       kind: 'estudo',
     });
     expect(tooLongMinutes.success).toBe(false);
+  });
+
+  it('valida registros de sessão de estudo (study_logs)', () => {
+    const valid = studyLogInputSchema.safeParse({
+      studied_date: '2026-12-07',
+      subject_id: '11111111-1111-4111-8111-111111111111',
+      duration_minutes: 45,
+      questions_total: 10,
+      questions_correct: 8,
+      notes: '  Revisão de funções  ',
+    });
+    expect(valid.success).toBe(true);
+    if (valid.success) {
+      expect(valid.data.notes).toBe('Revisão de funções');
+      expect(valid.data.topic_id).toBeNull();
+    }
+
+    const correctExceedsTotal = studyLogInputSchema.safeParse({
+      studied_date: '2026-12-07',
+      subject_id: '11111111-1111-4111-8111-111111111111',
+      duration_minutes: 30,
+      questions_total: 5,
+      questions_correct: 6,
+    });
+    expect(correctExceedsTotal.success).toBe(false);
+
+    const zeroMinutes = studyLogInputSchema.safeParse({
+      studied_date: '2026-12-07',
+      subject_id: '11111111-1111-4111-8111-111111111111',
+      duration_minutes: 0,
+    });
+    expect(zeroMinutes.success).toBe(false);
   });
 });

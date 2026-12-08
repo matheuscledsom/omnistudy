@@ -183,3 +183,11 @@ export function formatWeekOfLabel(weekStart: string): string {
   return `Semana de ${day}/${month}`;
 }
 
+/**
+ * Devolve a data atual no formato AAAA-MM-DD no fuso local.
+ */
+export function getTodayLocalIso(now: Date = new Date()): string {
+  return formatLocalDate(now);
+}
+
+
