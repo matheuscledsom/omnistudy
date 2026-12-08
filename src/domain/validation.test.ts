@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   examInputSchema,
   firstZodError,
+  libraryFileInputSchema,
   parsePtBrNumber,
   planItemInputSchema,
   studyLogInputSchema,
@@ -194,5 +195,22 @@ describe('validation', () => {
       duration_minutes: 0,
     });
     expect(zeroMinutes.success).toBe(false);
+  });
+
+  it('valida metadados de PDF da biblioteca (library_files)', () => {
+    const valid = libraryFileInputSchema.safeParse({
+      title: '  Prova ENEM 2024  ',
+      category: 'prova',
+      subject_id: null,
+      exam_year: 2024,
+    });
+    expect(valid.success).toBe(true);
+
+    const badYear = libraryFileInputSchema.safeParse({
+      title: 'Prova antiga',
+      category: 'prova',
+      exam_year: 1990,
+    });
+    expect(badYear.success).toBe(false);
   });
 });

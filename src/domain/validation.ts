@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ENEM_AREA_KEYS, type EnemAreaKey } from './enemStructure';
+import { LIBRARY_CATEGORIES } from './libraryValidation';
 import { PLAN_ITEM_KINDS, PLAN_ITEM_STATUSES } from './planReorder';
 import { TOPIC_STATUSES } from './progress';
 import { MAX_TOPIC_TITLE_LENGTH } from './topicList';
@@ -286,6 +287,35 @@ export const studyLogInputSchema = z
   });
 
 export type StudyLogInput = z.output<typeof studyLogInputSchema>;
+
+export const libraryCategorySchema = z.enum(LIBRARY_CATEGORIES, {
+  error: 'Escolha uma categoria válida.',
+});
+
+export const libraryFileInputSchema = z.object({
+  title: z
+    .string({ error: 'Digite o título do PDF.' })
+    .trim()
+    .min(1, 'Digite o título do PDF.')
+    .max(160, 'O título pode ter no máximo 160 caracteres.'),
+  category: libraryCategorySchema,
+  subject_id: z
+    .string()
+    .uuid('Disciplina inválida.')
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+  exam_year: z
+    .number({ error: 'Informe um ano válido.' })
+    .int('O ano precisa ser um número inteiro.')
+    .min(1998, 'O ano precisa estar entre 1998 e 2035.')
+    .max(2035, 'O ano precisa estar entre 1998 e 2035.')
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+});
+
+export type LibraryFileInput = z.output<typeof libraryFileInputSchema>;
 
 /**
  * Converte texto digitado em português ("2,5" ou "2.5") para número.
