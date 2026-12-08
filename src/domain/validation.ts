@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ENEM_AREA_KEYS, type EnemAreaKey } from './enemStructure';
+import { PLAN_ITEM_KINDS, PLAN_ITEM_STATUSES } from './planReorder';
 import { TOPIC_STATUSES } from './progress';
 import { MAX_TOPIC_TITLE_LENGTH } from './topicList';
 
@@ -144,6 +145,96 @@ export const topicTitleSchema = z
 export const topicStatusSchema = z.enum(TOPIC_STATUSES, {
   error: 'Estado do tópico inválido.',
 });
+
+export const planItemStatusSchema = z.enum(PLAN_ITEM_STATUSES, {
+  error: 'Estado do bloco inválido.',
+});
+
+export const planItemKindSchema = z.enum(PLAN_ITEM_KINDS, {
+  error: 'Tipo do bloco inválido.',
+});
+
+export const planItemInputSchema = z
+  .object({
+    week_start: z
+      .string()
+      .trim()
+      .refine(isValidIsoCalendarDate, 'Data inicial da semana inválida.'),
+    planned_date: z
+      .string()
+      .trim()
+      .refine(isValidIsoCalendarDate, 'Data do bloco inválida.'),
+    subject_id: z
+      .string()
+      .uuid('Disciplina inválida.')
+      .nullable()
+      .optional()
+      .transform((value) => value ?? null),
+    topic_id: z
+      .string()
+      .uuid('Tópico inválido.')
+      .nullable()
+      .optional()
+      .transform((value) => value ?? null),
+    planned_minutes: z
+      .number({ error: 'Informe a duração em minutos.' })
+      .int('A duração precisa ser um número inteiro de minutos.')
+      .min(1, 'A duração precisa ser maior que zero.')
+      .max(960, 'A duração máxima por bloco é de 960 minutos (16 horas).'),
+    status: planItemStatusSchema.optional().default('pendente'),
+    kind: planItemKindSchema.optional().default('estudo'),
+    position: z.number().int().min(0).optional().default(0),
+  })
+  .refine(
+    (data) =>
+      data.subject_id !== null ||
+      data.kind === 'simulado' ||
+      data.kind === 'revisao',
+    {
+      message: 'Escolha uma disciplina para este bloco.',
+      path: ['subject_id'],
+    },
+  );
+
+export type PlanItemInput = z.output<typeof planItemInputSchema>;
+
+export const planItemDetailsUpdateSchema = z
+  .object({
+    planned_date: z
+      .string()
+      .trim()
+      .refine(isValidIsoCalendarDate, 'Data do bloco inválida.'),
+    subject_id: z
+      .string()
+      .uuid('Disciplina inválida.')
+      .nullable()
+      .optional()
+      .transform((value) => value ?? null),
+    topic_id: z
+      .string()
+      .uuid('Tópico inválido.')
+      .nullable()
+      .optional()
+      .transform((value) => value ?? null),
+    planned_minutes: z
+      .number({ error: 'Informe a duração em minutos.' })
+      .int('A duração precisa ser um número inteiro de minutos.')
+      .min(1, 'A duração precisa ser maior que zero.')
+      .max(960, 'A duração máxima por bloco é de 960 minutos (16 horas).'),
+    kind: planItemKindSchema,
+  })
+  .refine(
+    (data) =>
+      data.subject_id !== null ||
+      data.kind === 'simulado' ||
+      data.kind === 'revisao',
+    {
+      message: 'Escolha uma disciplina para este bloco.',
+      path: ['subject_id'],
+    },
+  );
+
+export type PlanItemDetailsUpdate = z.output<typeof planItemDetailsUpdateSchema>;
 
 /**
  * Converte texto digitado em português ("2,5" ou "2.5") para número.

@@ -173,3 +173,13 @@ export function formatWeekRange(weekStart: string): string {
 
   return `${formatShort(first.date)} a ${formatShort(last.date)}`;
 }
+
+/**
+ * Formata o cabeçalho da semana como "Semana de 07/12".
+ */
+export function formatWeekOfLabel(weekStart: string): string {
+  const monday = getMondayOfWeek(weekStart);
+  const [, month, day] = monday.split('-');
+  return `Semana de ${day}/${month}`;
+}
+

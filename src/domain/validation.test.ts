@@ -3,6 +3,7 @@ import {
   examInputSchema,
   firstZodError,
   parsePtBrNumber,
+  planItemInputSchema,
   subjectInputSchema,
   topicTitleSchema,
 } from './validation';
@@ -120,5 +121,45 @@ describe('validation', () => {
     expect(parsePtBrNumber('2,5')).toBe(2.5);
     expect(parsePtBrNumber('3.5')).toBe(3.5);
     expect(Number.isNaN(parsePtBrNumber('abc'))).toBe(true);
+  });
+
+  it('valida blocos do planejamento (plan_items)', () => {
+    const validStudy = planItemInputSchema.safeParse({
+      week_start: '2026-12-07',
+      planned_date: '2026-12-07',
+      subject_id: '11111111-1111-4111-8111-111111111111',
+      topic_id: null,
+      planned_minutes: 60,
+      kind: 'estudo',
+    });
+    expect(validStudy.success).toBe(true);
+
+    const validSundaySimulado = planItemInputSchema.safeParse({
+      week_start: '2026-12-07',
+      planned_date: '2026-12-13',
+      subject_id: null,
+      topic_id: null,
+      planned_minutes: 180,
+      kind: 'simulado',
+    });
+    expect(validSundaySimulado.success).toBe(true);
+
+    const studyWithoutSubject = planItemInputSchema.safeParse({
+      week_start: '2026-12-07',
+      planned_date: '2026-12-07',
+      subject_id: null,
+      planned_minutes: 60,
+      kind: 'estudo',
+    });
+    expect(studyWithoutSubject.success).toBe(false);
+
+    const tooLongMinutes = planItemInputSchema.safeParse({
+      week_start: '2026-12-07',
+      planned_date: '2026-12-07',
+      subject_id: '11111111-1111-4111-8111-111111111111',
+      planned_minutes: 961,
+      kind: 'estudo',
+    });
+    expect(tooLongMinutes.success).toBe(false);
   });
 });
